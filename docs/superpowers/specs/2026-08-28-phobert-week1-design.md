@@ -10,8 +10,13 @@ of scope.
 
 ## Data Contract
 
-- Use `data/processed/vispamreviews_clean.csv`, produced by M1, as the default
-  input.
+- Copy the user-supplied M1 frozen file to
+  `data/processed/ViSpamReviews_Co_Type.csv` without modifying its bytes and use
+  it as the default input. It contains 19,757 parsed rows and has SHA-256
+  `5dc108e1b78453fc929d9a6a34885aa00baffe57c6fb5f62daaf945f7345431b`.
+- Keep the existing `data/processed/vispamreviews_clean.csv` unchanged. It has
+  19,750 parsed rows and is therefore not interchangeable with the frozen file
+  named in the revised proposal.
 - Preserve M1's frozen `type` column. `train` is used for optimization and
   `dev` for validation. Training must reject `test` as a tuning split and must
   not load it during a normal smoke run.
