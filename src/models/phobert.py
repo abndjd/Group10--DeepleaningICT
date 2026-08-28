@@ -13,6 +13,8 @@ from pathlib import Path
 import random
 
 import pandas as pd
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from src.data.data_loader import SpamReviewDataset
 
@@ -90,3 +92,85 @@ def select_smoke_indices(
     remaining = [index for index in range(total) if index not in selected_set]
     selected.extend(rng.sample(remaining, limit - len(selected)))
     return sorted(selected)
+
+
+def segment_text(text: str, mode: str) -> str:
+    """Apply the configured PhoBERT word-segmentation policy."""
+
+    if mode == "none":
+        return text
+    if mode == "underthesea":
+        from underthesea import word_tokenize
+
+        return word_tokenize(text, format="text")
+    raise ValueError(f"unsupported segmentation mode: {mode}")
+
+
+class PhoBertCollator:
+    """Dynamically tokenize and pad M1 dataset examples for PhoBERT."""
+
+    def __init__(self, tokenizer, max_length: int, segmentation_mode: str):
+        if max_length <= 0:
+            raise ValueError("max_length must be positive")
+        self.tokenizer = tokenizer
+        self.max_length = max_length
+        self.segmentation_mode = segmentation_mode
+
+    def __call__(self, examples: list[dict]) -> dict[str, torch.Tensor]:
+        texts = [
+            segment_text(item["text"], self.segmentation_mode) for item in examples
+        ]
+        encoded = self.tokenizer(
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=self.max_length,
+            return_tensors="pt",
+        )
+        return {
+            "input_ids": encoded["input_ids"],
+            "attention_mask": encoded["attention_mask"],
+            "labels": torch.tensor(
+                [item["SpamLabel"] for item in examples], dtype=torch.long
+            ),
+        }
+
+
+def resolve_device(requested: str) -> torch.device:
+    """Resolve auto/CUDA/MPS/CPU without silently ignoring explicit requests."""
+
+    normalized = requested.lower()
+    if normalized == "auto":
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+            return torch.device("mps")
+        return torch.device("cpu")
+    if normalized == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable")
+    if normalized == "mps" and not (
+        hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    ):
+        raise RuntimeError("MPS was requested but is unavailable")
+    if normalized not in {"cuda", "mps", "cpu"}:
+        raise ValueError(f"unsupported device: {requested}")
+    return torch.device(normalized)
+
+
+def build_tokenizer(model_name: str):
+    """Load the tokenizer saved with the requested PhoBERT checkpoint."""
+
+    return AutoTokenizer.from_pretrained(model_name, use_fast=True)
+
+
+def build_model(model_name: str, num_labels: int = 4):
+    """Load PhoBERT with a four-logit sequence-classification head."""
+
+    if num_labels != 4:
+        raise ValueError("the main task requires exactly four labels")
+    return AutoModelForSequenceClassification.from_pretrained(
+        model_name,
+        num_labels=num_labels,
+        id2label={index: str(index) for index in range(num_labels)},
+        label2id={str(index): index for index in range(num_labels)},
+    )

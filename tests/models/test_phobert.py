@@ -3,11 +3,34 @@ from types import SimpleNamespace
 
 import pandas as pd
 import pytest
+import torch
 
-from src.models.phobert import load_m1_datasets, select_smoke_indices, sha256_file
+from src.models.phobert import (
+    PhoBertCollator,
+    load_m1_datasets,
+    resolve_device,
+    segment_text,
+    select_smoke_indices,
+    sha256_file,
+)
 
 
 FROZEN_SHA256 = "5dc108e1b78453fc929d9a6a34885aa00baffe57c6fb5f62daaf945f7345431b"
+
+
+class RecordingTokenizer:
+    def __init__(self):
+        self.last_texts = None
+        self.last_options = None
+
+    def __call__(self, texts, **options):
+        self.last_texts = texts
+        self.last_options = options
+        batch_size = len(texts)
+        return {
+            "input_ids": torch.ones((batch_size, 3), dtype=torch.long),
+            "attention_mask": torch.ones((batch_size, 3), dtype=torch.long),
+        }
 
 
 def write_csv(tmp_path: Path, rows: list[dict]) -> Path:
@@ -78,3 +101,45 @@ def test_frozen_file_matches_locked_hash():
     path = Path("data/processed/ViSpamReviews_Co_Type.csv")
 
     assert sha256_file(path) == FROZEN_SHA256
+
+
+def test_segment_text_none_preserves_text():
+    assert segment_text("Áo rất đẹp", mode="none") == "Áo rất đẹp"
+
+
+def test_segment_text_rejects_unknown_mode():
+    with pytest.raises(ValueError, match="unsupported segmentation mode"):
+        segment_text("Áo rất đẹp", mode="unknown")
+
+
+def test_collator_emits_model_fields_and_spam_labels():
+    tokenizer = RecordingTokenizer()
+    collator = PhoBertCollator(
+        tokenizer=tokenizer,
+        max_length=16,
+        segmentation_mode="none",
+    )
+
+    batch = collator(
+        [
+            {"text": "bình thường", "SpamLabel": 0},
+            {"text": "quảng cáo", "SpamLabel": 2},
+        ]
+    )
+
+    assert set(batch) == {"input_ids", "attention_mask", "labels"}
+    assert batch["labels"].tolist() == [0, 2]
+    assert tokenizer.last_texts == ["bình thường", "quảng cáo"]
+    assert tokenizer.last_options == {
+        "padding": True,
+        "truncation": True,
+        "max_length": 16,
+        "return_tensors": "pt",
+    }
+
+
+def test_resolve_device_rejects_unavailable_cuda(monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+
+    with pytest.raises(RuntimeError, match="CUDA was requested"):
+        resolve_device("cuda")
