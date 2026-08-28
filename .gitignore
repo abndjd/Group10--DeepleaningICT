@@ -1,0 +1,9 @@
+.DS_Store
+.venv*
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.cache/
+.huggingface/
+outputs/phobert_smoke/*.tmp
+outputs/phobert_smoke/predictions.json
