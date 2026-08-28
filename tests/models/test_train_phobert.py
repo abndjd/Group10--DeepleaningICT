@@ -112,3 +112,4 @@ def test_write_run_artifacts_has_required_week1_fields(tmp_path):
     assert saved["optimizer_steps"] == 2
     assert columns == REQUIRED_LOG_COLUMNS
     assert (tmp_path / "resolved_config.yaml").exists()
+    assert b"\r\n" not in (tmp_path / "training_log.csv").read_bytes()

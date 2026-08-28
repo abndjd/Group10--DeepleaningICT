@@ -1,0 +1,16 @@
+model_name: vinai/phobert-base-v2
+data_path: data/processed/ViSpamReviews_Co_Type.csv
+output_dir: outputs/phobert_smoke
+seed: 42
+train_sample_limit: 128
+dev_sample_limit: 64
+batch_size: 2
+learning_rate: 2.0e-05
+weight_decay: 0.01
+epochs: 1
+max_length: 128
+max_train_batches: null
+max_val_batches: null
+device: auto
+segmentation: underthesea
+num_workers: 0

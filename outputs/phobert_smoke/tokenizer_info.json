@@ -1,0 +1,9 @@
+{
+  "model_name": "vinai/phobert-base-v2",
+  "tokenizer_class": "PhobertTokenizer",
+  "vocab_size": 64001,
+  "max_length": 128,
+  "segmentation": "underthesea",
+  "padding": "dynamic_per_batch",
+  "truncation": true
+}

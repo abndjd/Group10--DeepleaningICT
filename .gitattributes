@@ -1,0 +1,2 @@
+outputs/phobert_smoke/checkpoint/*.safetensors filter=lfs diff=lfs merge=lfs -text
+outputs/phobert_smoke/checkpoint/*.bin filter=lfs diff=lfs merge=lfs -text

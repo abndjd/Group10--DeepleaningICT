@@ -1,0 +1,39 @@
+{
+  "status": "smoke_test_complete",
+  "task": "SpamLabel_4_class",
+  "best_epoch": 1,
+  "best_val_macro_f1": 0.35909090909090907,
+  "final_train_loss": 0.8324176166206598,
+  "final_val_loss": 0.673461589962244,
+  "first_batch_loss": 1.3635914325714111,
+  "last_batch_loss": 0.9499675631523132,
+  "loss_decreased_across_smoke": true,
+  "optimizer_steps": 64,
+  "forward_pass": true,
+  "backward_pass": true,
+  "validation_inference": true,
+  "runtime_seconds": 11.13048304199765,
+  "dataset_path": "data/processed/ViSpamReviews_Co_Type.csv",
+  "dataset_sha256": "5dc108e1b78453fc929d9a6a34885aa00baffe57c6fb5f62daaf945f7345431b",
+  "frozen_split_counts": {
+    "train": 14247,
+    "dev": 1577
+  },
+  "smoke_sample_counts": {
+    "train": 128,
+    "dev": 64
+  },
+  "processed_train_samples": 128,
+  "seed": 42,
+  "environment": {
+    "execution_environment": "local",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "python": "3.11.15",
+    "torch": "2.13.0",
+    "transformers": "4.57.6",
+    "device": "mps",
+    "GPU": "Apple Metal Performance Shaders (unified memory)",
+    "cuda_available": false,
+    "mps_available": true
+  }
+}

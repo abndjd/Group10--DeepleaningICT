@@ -160,9 +160,30 @@ effective batch is needed; it is not required for the Week 1 smoke test.
 The verified host is a local MacBook Pro with Apple M5, a 10-core integrated
 Metal GPU, and 16 GB unified RAM. The created environment reports Python
 3.11.15, PyTorch 2.13.0, Transformers 4.57.6, CUDA unavailable, and MPS
-available. The actual training device, runtime, losses, and Macro-F1 are saved
-by the run itself in `metrics.json` and `training_log.csv` so this document
-cannot drift from the evidence.
+available.
+
+Measured main smoke run (`batch_size=2`, `max_length=128`, 128 train and 64 dev
+samples):
+
+| Measurement | Result |
+| --- | ---: |
+| cold first-run runtime | 26.66 seconds |
+| warm verified rerun runtime | 11.13 seconds |
+| optimizer steps | 64 |
+| first / last batch loss | 1.3636 / 0.9500 |
+| validation loss | 0.6735 |
+| validation Macro-F1 | 0.3591 |
+| restored first-inference time | 862 ms |
+
+The score is pipeline evidence, not a Week 1 model-quality claim. The smoke run
+completed forward, backward, optimizer, validation inference, checkpoint save,
+and independent checkpoint restore.
+
+An additional compute-only probe completed on MPS with `batch_size=16` and
+`max_length=128` for two train batches plus one dev batch. Batch 16 is therefore
+the **largest tested stable batch size** on this host; it is not claimed to be
+the absolute hardware maximum. The checked-in conservative smoke config stays
+at batch 2 so M2 can reproduce it on smaller free-tier GPUs.
 
 After the Week 1 smoke run, estimate one full epoch conservatively as:
 
@@ -171,8 +192,14 @@ full_epoch_seconds ~= smoke_runtime_seconds
                      * 14247 / processed_train_samples
 ```
 
-This is a planning estimate, not a benchmark: padding lengths, data loading,
-thermal behavior, and accelerator utilization are nonlinear.
+Using the conservative cold first run yields approximately 2,966 seconds, or
+49.4 minutes, for one full 14,247-row training epoch on this local MPS machine.
+The warm-cache rerun projects about 20.6 minutes, so Week 2 should budget the
+conservative 49.4-minute estimate until a real full epoch is measured. These
+are planning estimates, not benchmarks: padding lengths, data loading, thermal
+behavior, caching, and accelerator utilization are nonlinear. Colab/Kaggle GPU
+runtime must be measured separately because no CUDA GPU was available in the
+verified local environment.
 
 ## 9. Week 2 controlled configurations
 

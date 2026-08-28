@@ -1,0 +1,2 @@
+train_loss,val_loss,val_macro_f1,epoch,learning_rate,batch_size,max_length,runtime,GPU
+0.8324176166206598,0.673461589962244,0.35909090909090907,1,2e-05,2,128,10.899505375000444,Apple Metal Performance Shaders (unified memory)

@@ -199,7 +199,9 @@ def write_run_artifacts(
     with (destination / "training_log.csv").open(
         "w", newline="", encoding="utf-8"
     ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=REQUIRED_LOG_COLUMNS)
+        writer = csv.DictWriter(
+            stream, fieldnames=REQUIRED_LOG_COLUMNS, lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
     (destination / "metrics.json").write_text(
