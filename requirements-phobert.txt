@@ -1,0 +1,9 @@
+torch>=2.3,<3
+transformers>=4.44,<5
+underthesea>=6.8,<7
+pandas>=2.2,<3
+scikit-learn>=1.5,<2
+PyYAML>=6,<7
+pytest>=8,<9
+safetensors>=0.4,<1
+sentencepiece>=0.2,<1
