@@ -1,0 +1,7 @@
+Model,Split,Accuracy,Macro-F1,Weighted-F1,F1_NO-SPAM,F1_SPAM-1,F1_SPAM-2,F1_SPAM-3
+TF-IDF+LR,Dev,,,,,,,,
+BiLSTM,Dev,,,,,,,,
+PhoBERT,Dev,,,,,,,,
+TF-IDF+LR,Test,,,,,,,,
+BiLSTM,Test,,,,,,,,
+PhoBERT,Test,,,,,,,,
